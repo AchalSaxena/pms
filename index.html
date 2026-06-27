@@ -20,6 +20,7 @@
       <h1>NIM · PVAP</h1>
       <p>Performance Platform</p>
     </div>
+    <button class="sidebar-close" id="sidebarCloseBtn" aria-label="Close sidebar">✕</button>
   </div>
   <nav class="sidebar-nav">
     <div class="nav-group-label">Overview</div>
@@ -48,6 +49,7 @@
     </div>
   </div>
 </aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
 <!-- ======================== MAIN ======================== -->
 <div class="main-wrapper" id="mainWrapper">
@@ -101,7 +103,7 @@
       </div>
 
       <!-- ROW 1: Gauge + 3 stat cards -->
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;margin-bottom:24px;">
+      <div class="stat-grid">
         <!-- Gauge -->
         <div class="gauge-card">
           <div class="gauge-title">Overall Org Score</div>
@@ -482,13 +484,13 @@
       </div>
       <!-- Charts Row 1 -->
       <div class="g2 mb6">
-        <div class="card"><div class="card-header"><div><div class="card-title">KPI Trend</div><div class="card-subtitle">Monthly performance — Jan to Jun 2026</div></div></div><div style="height:230px;"><canvas id="trendChart"></canvas></div></div>
-        <div class="card"><div class="card-header"><div><div class="card-title">Department Ranking</div><div class="card-subtitle">June 2026 scores</div></div></div><div style="height:230px;"><canvas id="rankChart"></canvas></div></div>
+        <div class="card"><div class="card-header"><div><div class="card-title">KPI Trend</div><div class="card-subtitle">Monthly performance — Jan to Jun 2026</div></div></div><div style="height:230px;position:relative;width:100%;"><canvas id="trendChart"></canvas></div></div>
+        <div class="card"><div class="card-header"><div><div class="card-title">Department Ranking</div><div class="card-subtitle">June 2026 scores</div></div></div><div style="height:230px;position:relative;width:100%;"><canvas id="rankChart"></canvas></div></div>
       </div>
       <!-- Charts Row 2 -->
       <div class="g2 mb6">
-        <div class="card"><div class="card-header"><div><div class="card-title">Goal Achievement</div><div class="card-subtitle">FY 2026 progress distribution</div></div></div><div style="height:220px;display:flex;align-items:center;justify-content:center;"><canvas id="goalDonut"></canvas></div></div>
-        <div class="card"><div class="card-header"><div><div class="card-title">Dept Performance Radar</div><div class="card-subtitle">5 KPI dimensions — June 2026</div></div></div><div style="height:220px;display:flex;align-items:center;justify-content:center;"><canvas id="radarChart"></canvas></div></div>
+        <div class="card"><div class="card-header"><div><div class="card-title">Goal Achievement</div><div class="card-subtitle">FY 2026 progress distribution</div></div></div><div style="height:220px;position:relative;width:100%;display:flex;align-items:center;justify-content:center;"><canvas id="goalDonut"></canvas></div></div>
+        <div class="card"><div class="card-header"><div><div class="card-title">Dept Performance Radar</div><div class="card-subtitle">5 KPI dimensions — June 2026</div></div></div><div style="height:220px;position:relative;width:100%;display:flex;align-items:center;justify-content:center;"><canvas id="radarChart"></canvas></div></div>
       </div>
       <!-- Heatmap -->
       <div class="card">
@@ -1394,14 +1396,44 @@ function nav(page) {
   if(['analytics','dashboard'].includes(page)) setTimeout(initCharts, 100);
 }
 
+// Close sidebar on mobile
+function closeMobileSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  if (sidebar && sidebar.classList.contains('mobile-open')) {
+    sidebar.classList.remove('mobile-open');
+  }
+  if (backdrop && backdrop.classList.contains('active')) {
+    backdrop.classList.remove('active');
+  }
+}
+
 document.querySelectorAll('.nav-item').forEach(item => {
-  item.addEventListener('click', () => nav(item.dataset.page));
+  item.addEventListener('click', () => {
+    nav(item.dataset.page);
+    closeMobileSidebar();
+  });
 });
 
+// Sidebar Toggle (responsive collapse on desktop, drawer on mobile)
 document.getElementById('sidebarToggle').addEventListener('click', () => {
-  document.getElementById('sidebar').classList.toggle('collapsed');
-  document.getElementById('mainWrapper').classList.toggle('collapsed-ml');
+  if (window.innerWidth >= 992) {
+    document.getElementById('sidebar').classList.toggle('collapsed');
+    document.getElementById('mainWrapper').classList.toggle('collapsed-ml');
+  } else {
+    document.getElementById('sidebar').classList.toggle('mobile-open');
+    document.getElementById('sidebarBackdrop').classList.toggle('active');
+  }
 });
+
+const closeBtn = document.getElementById('sidebarCloseBtn');
+if (closeBtn) {
+  closeBtn.addEventListener('click', closeMobileSidebar);
+}
+const backdrop = document.getElementById('sidebarBackdrop');
+if (backdrop) {
+  backdrop.addEventListener('click', closeMobileSidebar);
+}
 
 // ================================================================
 // MODALS + TOAST
